@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekip Gizli Görevi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body {
+            background-color: #0d0d0d;
+            color: #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        #app {
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid #00ff41;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            max-width: 550px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        input {
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px;
+            font-size: 16px;
+            font-family: 'Share Tech Mono', monospace;
+            width: 80%;
+            margin-bottom: 20px;
+            text-align: center;
+            outline: none;
+        }
+
+        input:focus {
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        button {
+            background: #00ff41;
+            color: #0d0d0d;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #fff;
+            color: #0d0d0d;
+            border: 1px solid #fff;
+            box-shadow: 0 0 15px #fff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .glitch {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 15px;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .piece {
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            margin: 20px 0;
+            text-shadow: 0 0 10px #00ff41;
+            word-break: break-all;
+            background: #000;
+            padding: 10px;
+            border: 1px dashed #00ff41;
+        }
+
+        .error {
+            color: #ff003c;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        #final-link {
+            word-break: break-all;
+            margin-top: 20px;
+            color: #fff;
+            font-size: 18px;
+            padding: 20px;
+            border: 1px solid #00ff41;
+            background: rgba(0, 255, 65, 0.1);
+        }
+
+        #final-link a {
+            color: #00ff41;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        #final-link a:hover {
+            color: #fff;
+            text-shadow: 0 0 10px #00ff41;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- Ekran 1: Giriş -->
+        <div id="screen-login">
+            <div class="glitch">Sisteme bağlanılıyor... BAĞLANTI BAŞARILI</div>
+            <h1>Ajan Kimliğini Doğrula</h1>
+            <p>Lütfen yetkili kullanıcı adınızı girin:</p>
+            <input type="text" id="username" placeholder="örn: ekaracomak" autocomplete="off" spellcheck="false" />
+            <br>
+            <button onclick="login()">Sisteme Gir</button>
+            <p id="login-error" class="error hidden">Kimlik bulunamadı veya yetkisiz erişim!</p>
+            <br><br>
+            <button onclick="showFinalScreen()" style="background: transparent; border: 1px dashed #00ff41; color: #00ff41; font-size:12px; margin-top:30px;">Tüm Şifreyi Çöz (Final Aşaması)</button>
+        </div>
+
+        <!-- Ekran 2: Soru -->
+        <div id="screen-question" class="hidden">
+            <h1 id="q-title">Görev: <span id="q-user"></span></h1>
+            <p id="q-text" style="font-size:18px; margin-bottom: 20px; color:#fff;"></p>
+            <input type="text" id="answer" placeholder="Cevabınız..." autocomplete="off" />
+            <br>
+            <button onclick="checkAnswer()">Doğrula</button>
+            <p id="answer-error" class="error hidden">Yanlış cevap, tekrar deneyin!</p>
+            <br><br>
+            <button onclick="logout()" style="background: transparent; border: 1px solid #00ff41; color: #00ff41; font-size:12px;">Geri Dön</button>
+        </div>
+
+        <!-- Ekran 3: İpucu -->
+        <div id="screen-clue" class="hidden">
+            <h1>Görev Tamamlandı</h1>
+            <p>Tebrikler ajan. Toplantı bağlantısının sana ait olan parçası aşağıdadır:</p>
+            <div class="piece" id="c-piece"></div>
+            <p>Bu parçayı güvenli bir yere not et ve ekiple paylaş.</p>
+            <p style="color:#ff003c; font-weight:bold; margin-top:20px;">Sıradaki Hedef Ajan:</p>
+            <h2 id="c-next" style="color:#fff; text-shadow: 0 0 10px #ff003c;"></h2>
+            <p style="font-size: 14px; opacity: 0.8;">Ona sıranın onda olduğunu ve sisteme giriş yapması gerektiğini söyle!</p>
+            <br>
+            <button onclick="logout()">Sistemden Çık</button>
+        </div>
+
+        <!-- Ekran 4: Final Birleştirme -->
+        <div id="screen-final" class="hidden">
+            <h1>Toplantı Kilidini Kır</h1>
+            <p style="margin-bottom:20px;">Ekipteki herkes kendi parçasını aldıysa, tüm parçaları <strong>sırasıyla ve eksiksiz</strong> olarak birleştirip buraya girin!</p>
+            <input type="text" id="final-pwd" placeholder="Tam Linki Buraya Yapıştırın..." autocomplete="off" style="width: 90%; font-size: 14px;" />
+            <br>
+            <button onclick="checkFinal()">Kilidi Aç</button>
+            <p id="final-error" class="error hidden">Eksik veya hatalı link dizilimi!</p>
+            
+            <div id="final-link" class="hidden">
+                <p style="font-size: 20px; margin-bottom:10px;">🔓 KİLİT AÇILDI 🔓</p>
+                <a href="#" id="meet-link" target="_blank" style="font-size:24px; font-weight:bold;">Toplantıya Katıl</a>
+            </div>
+            <br><br>
+            <button onclick="logout()" style="background: transparent; border: 1px solid #00ff41; color: #00ff41; font-size:12px; margin-top:20px;">Ana Ekrana Dön</button>
+        </div>
+    </div>
+
+    <script>
+        /* 
+        Veritabanı (Soruları ve cevapları ekibe göre uyarlayabilirsiniz)
+        Şifre: https://teams.microsoft.com/meet/3240084035519?p=oYNR0yu5Q40NHv1wcW 
+        Uzunluk: 66 karakter. 7 kişiye böldüm.
+        Büyük/küçük harf duyarlılığı kapalıdır.
+        */
+        const db = {
+            "avaysaloglu": { question: "Soru 1: .NET Core'da Dependency Injection servisi olarak 'Her çağrıda yeni bir instance (nesne)' oluşturan lifetime türü hangisidir?", answer: "transient", piece: "https://t", next: "tsaglam" },
+            "tsaglam": { question: "Soru 2: Git'te en son yapılan commiti geri almadan sadece commit mesajını veya içeriğini güncellemek için kullandığımız komut parametresi nedir? (Örn: --ilebaslayan)", answer: "--amend", piece: "eams.micr", next: "rcanbaba" },
+            "rcanbaba": { question: "Soru 3: İlişkisel veritabanlarında, bir tablodaki her bir kaydın benzersiz (unique) olmasını sağlayan temel anahtar yapısının İngilizce adı nedir?", answer: "primary key", piece: "osoft.com", next: "iilgar" },
+            "iilgar": { question: "Soru 4: HTTP durum kodlarında `404` 'Not Found' ise, yetkisiz erişim anlamına gelen `403` durum kodunun İngilizce karşılığı nedir?", answer: "forbidden", piece: "/meet/324", next: "tzengin" },
+            "tzengin": { question: "Soru 5: C#'ta bir sınıfın başka bir sınıf tarafından miras alınmasını (inherit edilmesini) engellemek için kullanılan keyword nedir?", answer: "sealed", piece: "008403551", next: "dyasa" },
+            "dyasa": { question: "Soru 6: Tüm HTML elementlerinin atası olan ve CSS şablonlarında `:root` olarak da bilinen temel etiket (tag) hangisidir?", answer: "html", piece: "9?p=oYNR0", next: "aguzelyurur" },
+            "aguzelyurur": { question: "Soru 7: REST API'lerde mevcut bir kaynağın sadece belirli bir alanını (kısmî güncellemeler) değiştirmek için kullanılan HTTP metodu hangisidir?", answer: "patch", piece: "yu5Q40NHv1wcW", next: "Tüm Ekip (Şifreyi Birleştirin!)" }
+        };
+
+        const finalPassword = "https://teams.microsoft.com/meet/3240084035519?p=oYNR0yu5Q40NHv1wcW";
+        let currentUser = null;
+
+        function showScreen(screenId) {
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-question').classList.add('hidden');
+            document.getElementById('screen-clue').classList.add('hidden');
+            document.getElementById('screen-final').classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function login() {
+            const user = document.getElementById('username').value.trim().toLowerCase();
+            document.getElementById('login-error').classList.add('hidden');
+            
+            if (db[user]) {
+                currentUser = user;
+                document.getElementById('q-user').innerText = user.toUpperCase();
+                document.getElementById('q-text').innerText = db[user].question;
+                showScreen('screen-question');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function checkAnswer() {
+            const ans = document.getElementById('answer').value.trim().toLowerCase();
+            document.getElementById('answer-error').classList.add('hidden');
+            
+            const correctAns = db[currentUser].answer.toLowerCase();
+            
+            // Eğer cevap doğruysa
+            if (ans === correctAns) {
+                document.getElementById('c-piece').innerText = db[currentUser].piece;
+                document.getElementById('c-next').innerText = db[currentUser].next.toUpperCase();
+                showScreen('screen-clue');
+            } else {
+                document.getElementById('answer-error').classList.remove('hidden');
+            }
+        }
+
+        function showFinalScreen() {
+            showScreen('screen-final');
+        }
+
+        function checkFinal() {
+            const pwd = document.getElementById('final-pwd').value.trim();
+            document.getElementById('final-error').classList.add('hidden');
+
+            if (pwd === finalPassword) {
+                document.getElementById('meet-link').href = finalPassword;
+                document.getElementById('final-link').classList.remove('hidden');
+            } else {
+                document.getElementById('final-error').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('username').value = '';
+            document.getElementById('answer').value = '';
+            document.getElementById('final-pwd').value = '';
+            document.getElementById('final-link').classList.add('hidden');
+            showScreen('screen-login');
+        }
+        
+        // Enter tuşu desteği
+        document.getElementById('username').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") login();
+        });
+        document.getElementById('answer').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") checkAnswer();
+        });
+        document.getElementById('final-pwd').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") checkFinal();
+        });
+
+    </script>
+</body>
+</html>
